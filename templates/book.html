@@ -1,0 +1,91 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Book Room {{ room.room_number }}</h2>
+        <p class="text-muted">{{ room.room_name }}</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('book', room_id=room._id) }}" method="POST" class="row g-3">
+            <div class="col-md-12">
+                <label for="date" class="form-label">Date</label>
+                <input type="date" class="form-control" name="date" id="date" required />
+            </div>
+            <div class="col-md-6">
+                <label for="start_time" class="form-label">Start Time</label>
+                <input type="time" class="form-control" name="start_time" id="start_time" required />
+            </div>
+            <div class="col-md-6">
+                <label for="end_time" class="form-label">End Time</label>
+                <input type="time" class="form-control" name="end_time" id="end_time" required />
+            </div>
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <strong>Note:</strong> You will be charged based on the duration (hours) you book the room.
+                </div>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                <a href="{{ url_for('available_rooms') }}" class="btn btn-secondary">Back</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Room Details</h5>
+                <p class="card-text">
+                    <strong>Room:</strong> {{ room.room_number }}<br>
+                    <strong>Name:</strong> {{ room.room_name }}<br>
+                    <strong>Capacity:</strong> {{ room.capacity }} persons<br>
+                    <strong>Rate:</strong> <span class="text-success fs-5">₹{{ room.cost_per_hour }}</span>/hour
+                </p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Booking By</h5>
+                <p class="card-text">
+                    <strong>Username:</strong> {{ session.username }}<br>
+                    <strong>Role:</strong> {{ session.role|upper }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-calculate cost when times change
+document.getElementById('start_time').addEventListener('change', calculateCost);
+document.getElementById('end_time').addEventListener('change', calculateCost);
+
+function calculateCost() {
+    const startTime = document.getElementById('start_time').value;
+    const endTime = document.getElementById('end_time').value;
+    
+    if (startTime && endTime) {
+        const start = new Date('2000-01-01 ' + startTime);
+        const end = new Date('2000-01-01 ' + endTime);
+        
+        if (end > start) {
+            const hours = (end - start) / (1000 * 60 * 60);
+            const cost = hours * {{ room.cost_per_hour }};
+            
+            const infoAlert = document.querySelector('.alert-info');
+            infoAlert.innerHTML = `<strong>Duration:</strong> ${hours.toFixed(2)} hours<br>
+                                   <strong>Total Cost:</strong> ₹${cost.toFixed(2)}`;
+        }
+    }
+}
+</script>
+{% endblock %}

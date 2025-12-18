@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>All Bookings</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% if bookings %}
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Room</th>
+            <th>Username</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Duration</th>
+            <th>Total Cost</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for booking in bookings %}
+        <tr>
+            <td>
+                {% if booking.room_number %}
+                    {{ booking.room_number }} - {{ booking.room_name }}
+                {% else %}
+                    {{ booking.room }}
+                {% endif %}
+            </td>
+            <td>{{ booking.username }}</td>
+            <td>{{ booking.date }}</td>
+            <td>
+                {% if booking.start_time %}
+                    {{ booking.start_time }} - {{ booking.end_time }}
+                {% else %}
+                    {{ booking.time }}
+                {% endif %}
+            </td>
+            <td>
+                {% if booking.duration_hours %}
+                    {{ booking.duration_hours }} hrs
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+            <td>
+                {% if booking.total_cost %}
+                    <strong>₹{{ booking.total_cost }}</strong>
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('delete_booking', booking_id=booking._id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this booking?');">Delete</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">No bookings found.</div>
+{% endif %}
+{% endblock %}

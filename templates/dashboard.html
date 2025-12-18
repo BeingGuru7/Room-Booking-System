@@ -1,0 +1,57 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>Dashboard</h2>
+        <p>Welcome, <strong>{{ session.username }}</strong>! ({{ session.role|upper }})</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📅 View Available Rooms</h5>
+                <p class="card-text">Browse available rooms with pricing and book your preferred room.</p>
+                <a href="{{ url_for('available_rooms') }}" class="btn btn-primary">View Rooms</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📋 My Bookings</h5>
+                <p class="card-text">View your booking history and cancel bookings if needed.</p>
+                <a href="{{ url_for('my_bookings') }}" class="btn btn-info">View My Bookings</a>
+            </div>
+        </div>
+    </div>
+
+    {% if session.role == 'admin' %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">🔧 Manage All Bookings</h5>
+                <p class="card-text">View all bookings and delete bookings as needed (Admin only).</p>
+                <a href="{{ url_for('view_bookings') }}" class="btn btn-warning">Manage Bookings</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

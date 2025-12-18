@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>Available Rooms</h2>
+        <p class="text-muted">Select a room to book for your meeting or event</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="row">
+    {% for room in rooms %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Room {{ room.room_number }}</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="card-subtitle mb-3 text-muted">{{ room.room_name }}</h6>
+                <p class="card-text">
+                    <strong>Capacity:</strong> {{ room.capacity }} persons<br>
+                    <strong>Cost:</strong> <span class="text-success fs-5">₹{{ room.cost_per_hour }}</span> per hour
+                </p>
+            </div>
+            <div class="card-footer bg-light">
+                <a href="{{ url_for('book', room_id=room._id) }}" class="btn btn-primary w-100">Book This Room</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

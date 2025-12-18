@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+    <div class="card" style="width: 400px;">
+        <div class="card-body">
+            <h3 class="card-title text-center mb-4">Room Booking System - Login</h3>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" id="username" placeholder="Enter username" required />
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" id="password" placeholder="Enter password" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+            </form>
+
+            <hr>
+            <p class="text-center mb-0">
+                Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+            </p>
+
+            <hr>
+            <div class="alert alert-info alert-sm p-2">
+                <small><strong>Demo Credentials:</strong><br>
+                Admin: admin / 1234<br>
+                Register as user to book rooms</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
